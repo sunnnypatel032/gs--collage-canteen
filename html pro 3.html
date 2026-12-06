@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GS College Canteen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#f5f8f7;--card:#fff;--text:#14312f;--muted:#587370;--line:#dbe4e2;--accent:#f4a300;--bad:#b3261e;
+--head:'Poppins',system-ui,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:96px}
+h1,h2,.token,.stat b{font-family:var(--head)}
+.mode{display:flex;gap:8px;max-width:640px;margin:0 auto;padding:10px 16px}
+.mode button{flex:1}
+header{background:linear-gradient(135deg,#14312f,#1f4a47);color:#fff;padding:22px 16px 20px}
+header .in,main,.box{max-width:640px;margin:0 auto}
+header h1{margin:0;font-size:1.6rem}header p{margin:4px 0 0;color:#c4d7d4;font-size:.95rem}
+main,.box{padding:12px 16px}
+h2{font-size:1.1rem;margin:24px 0 10px}
+button{font:inherit;cursor:pointer;color:var(--text)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:12px 0 4px}
+.tabs button,.mode button,.order button,.ghost{padding:10px 8px;border:1.5px solid var(--text);background:#fff;border-radius:10px;font-weight:600;font-size:.88rem;min-height:44px}
+.tabs button.on,.mode button.on{background:var(--text);color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.item.off{opacity:.55}
+.qty{display:flex;align-items:center;gap:12px;font-weight:600}
+.qty button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--text);background:#fff;font-size:1.2rem;padding:0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--accent);color:#14312f;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:700;box-shadow:0 -4px 14px rgba(0,0,0,.2)}
+#bar button,.primary{background:#14312f;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:600;font-size:1rem;min-height:46px}
+.primary{width:100%}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:.9rem}
+input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:16px var(--body);background:#fff;color:var(--text)}
+.err{color:var(--bad);min-height:1.3em;margin:8px 0}
+.muted{color:var(--muted)}.small-text{font-size:.85rem}
+.token{font-size:3.2rem;font-weight:700;line-height:1.1}
+.steps{display:flex;gap:6px;margin:16px 0}
+.steps div{flex:1;text-align:center;padding:10px 2px;border-radius:10px;background:var(--line);font-size:.78rem;font-weight:600}
+.steps .done{background:#14312f;color:#fff}
+.order{background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:12px}
+.order.preparing{border-left-color:#2e7d6b}.order.ready{border-left-color:#1b8a3a}
+.order .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stats{display:flex;gap:10px}.stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{display:block;font-size:1.5rem}
+table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px solid var(--line)}
+@media (min-width:700px){body{font-size:17px}}
+
+.qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;break-inside:avoid}
+.qcard img{width:100%;max-width:220px;height:auto;display:block;margin:6px auto}
+.qcard b{display:block;font:700 1.3rem var(--head)}
+@media print{
+  body.print-qr #cust,body.print-qr #staff>*:not(#panel),body.print-qr #panel>*:not(#qrSec),body.print-qr .qrctl{display:none!important}
+  body.print-qr{background:#fff;padding:0}
+  body.print-qr #panel{max-width:none;padding:0}
+}
+
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;padding:12px;cursor:pointer}
+.foot{text-align:center;margin-top:24px}
+.mode{display:none}
+.paybox{border:0;padding:0;margin:14px 0 0}.paybox legend{font-weight:600;font-size:.9rem;padding:0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font-weight:400;background:#fff;font-size:1rem}
+.opt input{width:auto;margin-top:5px}
+.paynote{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:14px;margin:14px 0}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);margin:4px 0}
+.tag.ok{background:#d7f0e0;color:#14532d}.tag.warn{background:#fff0c2;color:#6b4800}.tag.bad{background:#fde0dd;color:#8c1d18}
+.order.hold{border-left-color:#b3261e}
+.warnbox{background:#fff0c2;border-radius:10px;padding:10px 12px;font-size:.9rem}
+</style>
+</head><body>
+
+<!-- ============ CUSTOMER ============ -->
+<div id="cust">
+  <header><div class="in"><h1>GS College Canteen</h1><p id="where"></p></div></header>
+
+  <div id="menuView">
+    <main>
+      <div class="tabs" id="tabs">
+        <button data-t="table">Dine at table</button>
+        <button data-t="classroom">To my classroom</button>
+        <button data-t="pickup">Pickup</button>
+      </div>
+      <div id="menu"></div>
+    </main>
+    <section id="co" class="box" hidden>
+      <h2>Confirm your order</h2>
+      <label for="name">Your name</label><input id="name" autocomplete="name">
+      <label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="numeric" placeholder="10-digit number">
+      <div id="f-table"><label for="tno">Table number</label><input id="tno" inputmode="numeric" placeholder="e.g. 5"></div>
+      <div id="f-classroom"><label for="room">Classroom / room number</label><input id="room" placeholder="e.g. Room 204 or Staff Room"></div>
+      <div id="f-pickup"><label for="mins">When will you reach the canteen?</label>
+        <select id="mins"><option>In 5 minutes</option><option selected>In 10 minutes</option><option>In 15 minutes</option><option>In 30 minutes</option></select></div>
+      <fieldset class="paybox"><legend>How would you like to pay?</legend>
+        <label class="opt"><input type="radio" name="pay" value="upi"><span><b>Pay online with UPI</b><br><small class="muted">Cooking starts after the canteen confirms your payment</small></span></label>
+        <label class="opt"><input type="radio" name="pay" value="cash" checked><span><b>Cash at the counter (COD)</b><br><small class="muted">Pay when you collect your order</small></span></label>
+      </fieldset>
+      <p class="err" id="err" role="alert"></p>
+      <button class="primary" id="go">Place order</button>
+      <p class="muted small-text">You will see the payment steps right after you place your order.</p>
+    </section>
+    <div id="bar" hidden><span id="sum"></span><button id="view">View order</button></div>
+  </div>
+
+  <main id="trackView" hidden>
+    <p class="muted" style="margin-bottom:0">Your token number</p>
+    <div class="token" id="tok"></div>
+    <p id="dest"></p>
+    <div class="steps" id="steps"><div>Received</div><div>Preparing</div><div>Ready</div><div>Collected</div></div>
+    <p id="msg" style="font-weight:600"></p>
+    <table id="lines"></table>
+    <div id="payBox"></div>
+    <p><button class="primary" id="again">Place another order</button></p>
+  </main>
+  <footer class="foot"><button id="mS" class="link">Staff login</button></footer>
+</div>
+
+<!-- ============ STAFF ============ -->
+<div id="staff" hidden>
+  <div class="box" style="padding-bottom:0"><button id="mC" class="ghost">← Back to customer view</button></div>
+  <header><div class="in"><h1>GS College Canteen · Staff</h1><p>Orders and menu for the counter</p></div></header>
+
+  <section id="pin" class="box">
+    <h2>Staff login</h2>
+    <label for="userIn">Username</label><input id="userIn" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="pinIn">PIN</label><input id="pinIn" type="password" autocomplete="current-password">
+    <p class="err" id="pinErr"></p>
+    <button class="primary" id="pinGo">Log in</button>
+  </section>
+
+  <main id="panel" hidden>
+    <p class="warnbox" id="upiWarn" hidden>Online payment is switched off because no UPI ID is set. Open the file and put the canteen’s UPI ID in UPI_ID near the top of the script.</p>
+    <h2>Today</h2>
+    <div class="stats"><div class="stat"><b id="sN">0</b>Orders</div><div class="stat"><b id="sR">₹0</b>Money received</div></div>
+
+    <h2>Live orders <small id="count"></small></h2>
+    <div id="orders"></div>
+
+    <h2>Menu and prices</h2>
+    <p class="muted small-text">Change a name, category or price, then tap Save.</p>
+    <div id="amenu"></div>
+
+    <h2>Add a new item</h2>
+    <label for="nn">Item name</label><input id="nn">
+    <label for="nc">Category</label><input id="nc" placeholder="e.g. Snacks">
+    <label for="np">Price (₹)</label><input id="np" type="number" inputmode="numeric" min="0">
+    <p class="err" id="addErr"></p>
+    <p><button class="primary" id="addGo">Add item</button></p>
+
+    <div id="qrSec">
+      <h2>Table QR codes</h2>
+      <p class="muted small-text">Print these and stick one on every table. Scanning opens the menu with the table number already filled in.</p>
+      <div class="qrctl">
+        <label for="qUrl">Website link</label><input id="qUrl" placeholder="https://yourname.github.io/gs-college-canteen/">
+        <label for="qN">How many tables?</label><input id="qN" type="number" inputmode="numeric" min="1" max="100" value="10">
+        <p class="err" id="qErr"></p>
+        <p><button class="primary" id="qGo">Create QR codes</button></p>
+        <p><button class="ghost" id="qPrint" hidden>Print QR codes</button></p>
+        <p class="muted small-text">Needs internet while the QR codes are being created.</p>
+      </div>
+      <div id="qOut" class="qgrid"></div>
+    </div>
+
+    <h2>Other</h2>
+    <p><button class="ghost" id="reset">Reset all demo data</button> <button class="ghost" id="logout">Log out</button></p>
+  </main>
+</div>
+
+<script>
+"use strict";
+/* ---------- Settings you can change ---------- */
+const STAFF_USER = "gscanteen";    // staff username (change it here)
+const STAFF_PIN = "gs1948";        // staff PIN / password (change it here)
+const UPI_ID = "";                 // PUT THE CANTEEN'S UPI ID HERE, for example "canteenname@okaxis"
+const STORAGE_KEY = "gs_canteen_v1";
+
+/* ---------- Starting menu (only used the first time) ---------- */
+const DEFAULT = {
+  menu: [
+    {id:1,name:"Tea",cat:"Tea & Coffee",price:10,on:1},
+    {id:2,name:"Coffee",cat:"Tea & Coffee",price:15,on:1},
+    {id:3,name:"Samosa",cat:"Snacks",price:15,on:1},
+    {id:4,name:"Vada Pav",cat:"Snacks",price:20,on:1},
+    {id:5,name:"Poha",cat:"Snacks",price:25,on:1},
+    {id:6,name:"Veg Sandwich",cat:"Fast Food",price:40,on:1},
+    {id:7,name:"Maggi",cat:"Fast Food",price:35,on:1},
+    {id:8,name:"Thali",cat:"Meals",price:70,on:1}
+  ],
+  orders: [], nid: 101, mid: 9
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const NEXT = {new:["preparing","Start preparing"], preparing:["ready","Mark ready"], ready:["delivered","Delivered / collected"]};
+const STEPS = ["new","preparing","ready","delivered"];
+
+let S, type = "table", cart = {}, curId = null, authed = false;
+
+function load(){ try{ const r = localStorage.getItem(STORAGE_KEY); S = r ? JSON.parse(r) : (S || clone(DEFAULT)); }catch(e){ S = S || clone(DEFAULT); } }
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ================= CUSTOMER ================= */
+function renderMenu(){
+  const cats = [...new Set(S.menu.map(m => m.cat))];
+  $("menu").innerHTML = cats.map(c => "<h2>" + esc(c) + "</h2>" + S.menu.filter(m => m.cat === c).map(m =>
+    '<div class="item' + (m.on ? "" : " off") + '"><div><b>' + esc(m.name) + '</b><br><span class="muted">₹' + m.price + "</span></div>" +
+    (m.on ? '<div class="qty"><button data-id="' + m.id + '" data-d="-1" aria-label="Remove one ' + esc(m.name) + '">−</button><span>' + (cart[m.id] || 0) + '</span><button data-id="' + m.id + '" data-d="1" aria-label="Add one ' + esc(m.name) + '">+</button></div>'
+            : '<small class="muted">Sold out</small>') + "</div>").join("")).join("");
+  sum();
+}
+function lines(){ return S.menu.filter(m => m.on && cart[m.id] > 0).map(m => ({n:m.name, q:cart[m.id], p:m.price})); }
+function sum(){
+  const L = lines(), n = L.reduce((s,i) => s + i.q, 0), t = L.reduce((s,i) => s + i.q * i.p, 0);
+  $("bar").hidden = n === 0;
+  $("sum").textContent = n + (n === 1 ? " item" : " items") + " · ₹" + t;
+}
+$("menu").onclick = e => {
+  const b = e.target.closest("button[data-id]"); if(!b) return;
+  const id = +b.dataset.id;
+  cart[id] = Math.max(0, Math.min(20, (cart[id] || 0) + +b.dataset.d));
+  b.parentNode.querySelector("span").textContent = cart[id];
+  sum();
+};
+function setType(t){
+  type = t;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  ["table","classroom","pickup"].forEach(x => $("f-" + x).hidden = x !== t);
+  $("where").textContent = t === "table" ? ($("tno").value.trim() ? "Ordering from Table " + $("tno").value.trim() : "Order from your table") : t === "classroom" ? "We bring it to your classroom" : "Order ahead, collect it hot and ready";
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setType(b.dataset.t));
+$("view").onclick = () => { $("co").hidden = false; $("co").scrollIntoView({behavior:"smooth"}); };
+
+$("go").onclick = () => {
+  const name = $("name").value.trim(), ph = $("phone").value.replace(/\D/g, "");
+  const err = m => { $("err").textContent = m; };
+  if(!name || ph.length < 10) return err("Please enter your name and a valid 10-digit mobile number");
+  if(type === "table" && !$("tno").value.trim()) return err("Please enter your table number");
+  if(type === "classroom" && !$("room").value.trim()) return err("Please enter your classroom / room number");
+  const items = lines(); if(!items.length) return err("Your cart is empty");
+  err("");
+  const pay = document.querySelector('input[name="pay"]:checked').value;
+  if(pay === "upi" && !UPI_ID) return err("Online payment is not available yet. Please choose cash.");
+  load();
+  const where = type === "table" ? "Table " + $("tno").value.trim() : type === "classroom" ? "Deliver to " + $("room").value.trim() : "Pickup · " + $("mins").value.toLowerCase();
+  const o = {id:S.nid++, name, phone:ph.slice(-10), type, where, items, total:items.reduce((s,i) => s + i.q * i.p, 0), status:"new", t:Date.now(), pay, ps: pay === "upi" ? "awaiting" : "due", utr:"", sent:0};
+  S.orders.push(o); save(); curId = o.id;
+  $("menuView").hidden = true; $("trackView").hidden = false; window.scrollTo(0, 0);
+  showTrack();
+};
+function showTrack(){
+  const o = S.orders.find(x => x.id === curId); if(!o) return;
+  $("tok").textContent = "#" + o.id;
+  $("dest").innerHTML = o.type === "table" ? "Coming to <b>" + esc(o.where) + "</b>" : o.type === "classroom" ? "Coming to <b>" + esc(o.where.replace("Deliver to ", "")) + "</b>" : "<b>" + esc(o.where) + "</b>";
+  $("lines").innerHTML = o.items.map(i => "<tr><td>" + esc(i.n) + '</td><td style="text-align:right">× ' + i.q + "</td></tr>").join("") +
+    '<tr><td><b>Total</b></td><td style="text-align:right"><b>₹' + o.total + "</b></td></tr>";
+  paint();
+}
+function paint(){
+  const o = S.orders.find(x => x.id === curId); if(!o) return;
+  const pay = o.pay || "cash", ps = o.ps || "due";
+  const idx = STEPS.indexOf(o.status);
+  document.querySelectorAll("#steps div").forEach((d,i) => d.classList.toggle("done", i <= idx));
+  const waiting = pay === "upi" && ps !== "paid" && o.status !== "cancelled";
+  let m = "";
+  if(o.status === "cancelled") m = "This order was cancelled. Please speak to the canteen staff.";
+  else if(waiting) m = ps === "rejected" ? "The canteen could not find your payment yet. Please check below." : "Waiting for the canteen to confirm your payment. Cooking starts right after.";
+  else if(o.status === "ready") m = "Your order is ready!";
+  else if(o.status === "delivered") m = "Enjoy your meal!";
+  else if(pay === "upi") m = "Payment received. Thank you!";
+  $("msg").textContent = m;
+  renderPay(o);
+}
+let lastPayKey = "";
+function renderPay(o){
+  const pay = o.pay || "cash", ps = o.ps || "due";
+  const key = [o.id, pay, ps, o.utr || "", o.sent || 0, o.status === "cancelled"].join("|");
+  if(key === lastPayKey) return;
+  lastPayKey = key;
+  const box = $("payBox");
+  if(o.status === "cancelled"){ box.innerHTML = ""; return; }
+  if(pay === "cash"){
+    box.innerHTML = ps === "paid" ? '<p class="muted small-text">Cash received. Thank you!</p>'
+      : '<div class="paynote"><b>Pay ₹' + o.total + ' in cash at the counter</b><br><small>Show your token number when you collect your order.</small></div>';
+    return;
+  }
+  if(ps === "paid"){ box.innerHTML = '<p class="muted small-text">Paid online by UPI. Thank you!</p>'; return; }
+  const link = "upi://pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent("GS College Canteen") + "&am=" + o.total + "&cu=INR&tn=" + encodeURIComponent("Order " + o.id);
+  box.innerHTML = '<div class="paynote"><b>Pay ₹' + o.total + ' by UPI</b><br>UPI ID: <b>' + esc(UPI_ID) + '</b>' +
+    '<p><a class="primary" style="display:block;text-align:center;text-decoration:none;line-height:1.9" href="' + esc(link) + '">Open UPI app and pay</a></p>' +
+    '<p class="muted small-text">On a computer, pay from your phone to the UPI ID above.</p>' +
+    '<label for="utr">After paying, enter the UPI transaction ID (12 digits)</label>' +
+    '<input id="utr" inputmode="numeric" maxlength="12" value="' + esc(o.utr || "") + '" placeholder="optional, helps the canteen find your payment">' +
+    '<p class="err" id="utrErr"></p>' +
+    (o.sent ? '<p class="muted small-text">Thanks! The canteen has been told you have paid. Please wait for confirmation.</p>' : "") +
+    '<p><button class="primary" id="paidBtn">I have paid</button></p>' +
+    '<p><button class="ghost" id="cashBtn" style="width:100%">Pay cash at the counter instead</button></p></div>';
+  $("paidBtn").onclick = () => {
+    const v = $("utr").value.replace(/\s/g, "");
+    if(v && !/^\d{12}$/.test(v)){ $("utrErr").textContent = "The transaction ID has 12 digits. Please check it."; return; }
+    load(); const x = S.orders.find(y => y.id === o.id); if(!x) return;
+    x.utr = v; x.ps = "awaiting"; x.sent = 1; save(); lastPayKey = ""; paint();
+  };
+  $("cashBtn").onclick = () => {
+    load(); const x = S.orders.find(y => y.id === o.id); if(!x) return;
+    x.pay = "cash"; x.ps = "due"; x.utr = ""; x.sent = 0; save(); lastPayKey = ""; paint();
+  };
+}
+$("again").onclick = () => { cart = {}; curId = null; $("co").hidden = true; $("trackView").hidden = true; $("menuView").hidden = false; load(); renderMenu(); window.scrollTo(0, 0); };
+
+/* ================= STAFF ================= */
+function renderStats(){
+  const today = new Date().toDateString();
+  const t = S.orders.filter(o => o.status !== "cancelled" && new Date(o.t).toDateString() === today);
+  $("sN").textContent = t.length; $("sR").textContent = "₹" + t.filter(o => o.ps === "paid").reduce((s,o) => s + o.total, 0); $("upiWarn").hidden = !!UPI_ID;
+}
+let lastCount = 0;
+function payTag(o){
+  const pay = o.pay || "cash", ps = o.ps || "due";
+  if(pay === "upi") return ps === "paid" ? '<span class="tag ok">UPI · paid</span>'
+    : ps === "rejected" ? '<span class="tag bad">UPI · payment not received</span>'
+    : '<span class="tag warn">UPI · ' + (o.sent ? "customer says paid. Please verify" : "waiting for payment") + "</span>";
+  return ps === "paid" ? '<span class="tag ok">Cash · received</span>' : '<span class="tag">Cash · collect ₹' + o.total + "</span>";
+}
+function renderOrders(){
+  const act = S.orders.filter(o => o.status !== "delivered" && o.status !== "cancelled");
+  $("count").textContent = "(" + act.length + ")";
+  if(act.length > lastCount) beep();
+  lastCount = act.length;
+  $("orders").innerHTML = act.length ? act.map(o => {
+    const pay = o.pay || "cash", ps = o.ps || "due", hold = pay === "upi" && ps !== "paid", id = ' data-id="' + o.id + '"';
+    let b = "";
+    if(hold){
+      b += "<button" + id + ' data-p="paid">Payment received</button>';
+      if(ps !== "rejected") b += "<button" + id + ' data-p="rejected">Not received</button>';
+    } else {
+      if(NEXT[o.status]) b += "<button" + id + ' data-s="' + NEXT[o.status][0] + '">' + NEXT[o.status][1] + "</button>";
+      if(pay === "cash" && ps !== "paid") b += "<button" + id + ' data-p="paid">Cash received</button>';
+    }
+    b += "<button" + id + ' data-s="cancelled">Cancel</button>';
+    return '<div class="order ' + (hold ? "hold" : o.status) + '"><b>#' + o.id + " · " + esc(o.where) + "</b> · ₹" + o.total + "<br>" + payTag(o) + "<br>" +
+      o.items.map(i => i.q + " x " + esc(i.n)).join(", ") +
+      (hold && o.utr ? "<br><small>Transaction ID: <b>" + esc(o.utr) + "</b>. Check it in your UPI app.</small>" : "") +
+      '<br><small class="muted">' + esc(o.name) + " · " + esc(o.phone) + '</small><div class="row">' + b + "</div></div>";
+  }).join("") : '<p class="muted">No active orders right now.</p>';
+}
+$("orders").onclick = e => {
+  const b = e.target.closest("button[data-id]"); if(!b) return;
+  load(); const o = S.orders.find(x => x.id == b.dataset.id); if(!o) return;
+  if(b.dataset.p){ o.ps = b.dataset.p; }
+  else {
+    if(b.dataset.s === "cancelled" && !confirm("Cancel this order?")) return;
+    o.status = b.dataset.s;
+    if(o.status === "delivered" && (o.pay || "cash") === "cash") o.ps = "paid";
+  }
+  save(); renderOrders(); renderStats();
+};
+function renderAdminMenu(){
+  $("amenu").innerHTML = S.menu.map(m =>
+    '<div class="order" style="border-left-color:' + (m.on ? "#1e7a4f" : "#999") + '">' +
+    '<label for="an' + m.id + '">Item name</label><input id="an' + m.id + '" value="' + esc(m.name) + '">' +
+    '<label for="ac' + m.id + '">Category</label><input id="ac' + m.id + '" value="' + esc(m.cat) + '">' +
+    '<label for="ap' + m.id + '">Price (₹)</label><input id="ap' + m.id + '" type="number" inputmode="numeric" min="0" value="' + m.price + '">' +
+    '<div class="row"><button data-act="save" data-id="' + m.id + '">Save</button>' +
+    '<button data-act="toggle" data-id="' + m.id + '">' + (m.on ? "Mark sold out" : "Make available") + "</button>" +
+    '<button data-act="del" data-id="' + m.id + '">Delete</button></div></div>').join("");
+}
+$("amenu").onclick = e => {
+  const b = e.target.closest("button[data-act]"); if(!b) return;
+  load(); const id = +b.dataset.id, m = S.menu.find(x => x.id === id); if(!m) return;
+  if(b.dataset.act === "save"){
+    const name = $("an" + id).value.trim(), cat = $("ac" + id).value.trim(), price = parseInt($("ap" + id).value, 10);
+    if(!name || !cat || isNaN(price) || price < 0) return alert("Please enter a name, category and a valid price");
+    m.name = name; m.cat = cat; m.price = price;
+  } else if(b.dataset.act === "toggle"){ m.on = m.on ? 0 : 1; }
+  else if(b.dataset.act === "del"){ if(!confirm("Delete " + m.name + "?")) return; S.menu = S.menu.filter(x => x.id !== id); }
+  save(); renderAdminMenu();
+};
+$("addGo").onclick = () => {
+  const name = $("nn").value.trim(), cat = $("nc").value.trim(), price = parseInt($("np").value, 10);
+  if(!name || !cat || isNaN(price) || price < 0){ $("addErr").textContent = "Please enter a name, category and a valid price"; return; }
+  $("addErr").textContent = ""; load();
+  S.menu.push({id:S.mid++, name, cat, price, on:1}); save();
+  $("nn").value = $("nc").value = $("np").value = ""; renderAdminMenu();
+};
+$("reset").onclick = () => { if(confirm("Delete all orders and restore the sample menu?")){ S = clone(DEFAULT); save(); cart = {}; lastCount = 0; renderAdminMenu(); renderOrders(); renderStats(); } };
+$("logout").onclick = () => { authed = false; $("panel").hidden = true; $("pin").hidden = false; $("pinIn").value = ""; $("userIn").value = ""; };
+$("pinGo").onclick = () => {
+  if($("userIn").value.trim().toLowerCase() === STAFF_USER.toLowerCase() && $("pinIn").value === STAFF_PIN){ authed = true; $("pin").hidden = true; $("panel").hidden = false; $("pinErr").textContent = ""; load(); lastCount = 0; renderAdminMenu(); renderOrders(); renderStats(); }
+  else $("pinErr").textContent = "Wrong username or PIN. Please try again.";
+};
+$("pinIn").onkeydown = $("userIn").onkeydown = e => { if(e.key === "Enter") $("pinGo").click(); };
+
+let ctx = null;
+document.addEventListener("click", () => { if(!ctx){ try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } }, {once:true});
+function beep(){ if(!ctx) return; try{ const o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = .2; o.start(); o.stop(ctx.currentTime + .3); }catch(e){} }
+
+/* ================= VIEW SWITCH + AUTO REFRESH ================= */
+function mode(staff){
+  $("cust").hidden = staff; $("staff").hidden = !staff;
+  $("mC").classList.toggle("on", !staff); $("mS").classList.toggle("on", staff);
+  load();
+  if(!staff){ if(!curId) renderMenu(); else showTrack(); }
+  window.scrollTo(0, 0);
+}
+$("mC").onclick = () => mode(false);
+$("mS").onclick = () => mode(true);
+
+setInterval(() => {            // keeps two open windows in sync
+  load();
+  if(!$("staff").hidden && authed){ renderOrders(); renderStats(); }
+  if(!$("trackView").hidden) paint();
+}, 2000);
+
+load(); setType("table"); renderMenu();
+(function(){   // online payment needs the canteen's UPI ID
+  if(UPI_ID) return;
+  const r = document.querySelector('input[name="pay"][value="upi"]'), l = r.closest("label");
+  r.disabled = true; l.style.opacity = ".55"; l.querySelector("small").textContent = "Not available yet. The canteen has not added its UPI ID.";
+})();
+$("tno").oninput = () => setType(type);
+(function(){   // QR link like ...?table=5 fills the table number automatically
+  const tq = new URLSearchParams(location.search).get("table");
+  if(tq && /^\d{1,3}$/.test(tq)){ $("tno").value = tq; setType("table"); }
+})();
+
+
+/* ================= TABLE QR CODES ================= */
+(function(){
+  $("qUrl").value = location.protocol.indexOf("http") === 0 ? location.origin + location.pathname : "";
+  $("qGo").onclick = () => {
+    const u = $("qUrl").value.trim().split("#")[0].split("?")[0], n = parseInt($("qN").value, 10);
+    if(!/^https?:\/\//i.test(u)){ $("qErr").textContent = "Please paste your website link (it starts with https://)"; return; }
+    if(!(n >= 1 && n <= 100)){ $("qErr").textContent = "Please enter between 1 and 100 tables"; return; }
+    $("qErr").textContent = "";
+    let out = "";
+    for(let i = 1; i <= n; i++){
+      out += '<div class="qcard"><small class="muted">GS College Canteen</small><b>Table ' + i + '</b>' +
+        '<img alt="QR code for table ' + i + '" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=' + encodeURIComponent(u + "?table=" + i) + '">' +
+        "<small>Scan to order</small></div>";
+    }
+    $("qOut").innerHTML = out; $("qPrint").hidden = false;
+  };
+  $("qPrint").onclick = () => { document.body.classList.add("print-qr"); window.print(); };
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-qr"));
+})();
+
+</script>
+</body></html>
